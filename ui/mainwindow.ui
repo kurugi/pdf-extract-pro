@@ -1,0 +1,1228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui version="4.0">
+  <class>MainWindow</class>
+  <widget class="QMainWindow" name="MainWindow">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>950</width>
+        <height>930</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>PDF Extract Pro</string>
+    </property>
+    <widget class="QWidget" name="centralWidget">
+      <property name="styleSheet">
+        <string>
+          QWidget#centralWidget { background: #eff4f9; color: #172439; font-family: "Malgun Gothic"; font-size: 14px; }
+          QFrame#titleBar { background: #152237; }
+          QLabel#brand { color: white; font-size: 20px; font-weight: bold; }
+          QLabel#edition, QFrame#titleBar QPushButton { color: #c6d0de; }
+          QFrame#titleBar QPushButton { background: transparent; min-width: 25px; padding: 3px; }
+          QFrame#titleBar QPushButton:hover { background: #344660; }
+          QFrame#sidebar { background: #1c2d46; }
+          QFrame#sidebar QLabel { color: #9cacc0; }
+          QFrame#sidebar QPushButton { background: transparent; color: #f5f8ff; text-align: left; min-height: 28px; padding: 5px 9px; }
+          QFrame#sidebar QPushButton:hover { background: #304560; }
+          QFrame#sidebar QPushButton:checked { background: #245fe6; }
+          QFrame#sidebar QPushButton#admin0, QFrame#sidebar QPushButton#admin1, QFrame#sidebar QPushButton#admin2, QFrame#sidebar QPushButton#admin3 { color: #c6d0de; }
+          QFrame#navDivider { color: #455670; }
+          QFrame#optionDivider { color: #dce1e7; }
+          QScrollArea, QWidget#content { background: #eff4f9; border: none; }
+          QLabel#pageTitle { font-size: 23px; font-weight: bold; color: #172439; }
+          QLabel#description, QLabel#resultSummary { color: #62666b; font-size: 16px; }
+          QFrame#stat0, QFrame#stat1, QFrame#stat2, QFrame#filesCard, QFrame#optionsCard, QFrame#resultsCard { background: white; border: 1px solid #dde1e6; border-radius: 10px; }
+          QLabel#statLabel0, QLabel#statLabel1, QLabel#statLabel2 { color: #62666b; font-size: 16px; }
+          QLabel#statValue0, QLabel#statValue1, QLabel#statValue2 { font-size: 23px; font-weight: bold; }
+          QLabel#statValue0, QPushButton#viewAll, QRadioButton#type0:checked { color: #245fe6; }
+          QLabel#statValue1 { color: #098f87; }
+          QLabel#statValue2 { color: #13a34d; }
+          QLabel#statUnit0, QLabel#statUnit1, QLabel#statUnit2 { color: #64748b; }
+          QLabel#filesTitle, QLabel#optionsTitle, QLabel#resultsTitle { font-size: 17px; font-weight: bold; }
+          QPushButton { border: none; border-radius: 7px; color: white; background: #245fe6; padding: 5px 8px; }
+          QPushButton:hover { background: #1d50c9; }
+          QPushButton#addFolder { background: #435166; }
+          QPushButton#removeFile { background: #dc2626; }
+          QPushButton#resetFiles { background: #64748b; }
+          QPushButton#runExtraction, QPushButton#saveExcel { min-height: 29px; font-size: 17px; font-weight: bold; }
+          QPushButton#saveExcel { background: #169c49; }
+          QPushButton#viewAll { background: transparent; padding: 2px; }
+          QPushButton#viewAll:hover { text-decoration: underline; }
+          QTableWidget { background: white; border: none; font-size: 12px; selection-background-color: #dbeafe; selection-color: #172439; }
+          QTableWidget::item { border-top: 1px solid #edf0f3; padding-left: 2px; }
+          QHeaderView::section { background: white; color: #172439; border: none; padding: 5px 2px; }
+          QFrame#footer { background: #e0e6ef; }
+          QFrame#footer QLabel { color: #485972; }
+          QFrame#footer QLabel#statusIcon { color: #169c49; }
+QPushButton:disabled { background: #d9e1ec; color: #64748b; }
+QPushButton#addFolder:disabled, QPushButton#removeFile:disabled, QPushButton#resetFiles:disabled, QPushButton#saveExcel:disabled { background: #d9e1ec; color: #64748b; }
+QPushButton#viewAll:disabled { background: transparent; color: #64748b; }
+QFrame#sidebar QPushButton:disabled { background: transparent; color: #9cacc0; }
+QLineEdit { background: white; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; }
+QLineEdit:focus { border-color: #245fe6; }</string>
+      </property>
+      <layout class="QVBoxLayout" name="rootLayout" stretch="0,1,0">
+        <property name="leftMargin">
+          <number>0</number>
+        </property>
+        <property name="topMargin">
+          <number>0</number>
+        </property>
+        <property name="rightMargin">
+          <number>0</number>
+        </property>
+        <property name="bottomMargin">
+          <number>0</number>
+        </property>
+        <property name="spacing">
+          <number>0</number>
+        </property>
+        <item>
+          <widget class="QFrame" name="titleBar">
+            <layout class="QHBoxLayout" name="titleLayout">
+              <property name="leftMargin">
+                <number>10</number>
+              </property>
+              <property name="topMargin">
+                <number>10</number>
+              </property>
+              <property name="rightMargin">
+                <number>10</number>
+              </property>
+              <property name="bottomMargin">
+                <number>10</number>
+              </property>
+              <property name="spacing">
+                <number>5</number>
+              </property>
+              <item>
+                <widget class="QLabel" name="brand">
+                  <property name="text">
+                    <string>▤  PDF Extract Pro</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <spacer name="titleSpace">
+                  <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                    <size>
+                      <width>0</width>
+                      <height>0</height>
+                    </size>
+                  </property>
+                </spacer>
+              </item>
+              <item>
+                <widget class="QLabel" name="edition">
+                  <property name="text">
+                    <string>STANDARD</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QPushButton" name="minimizeWindow">
+                  <property name="text">
+                    <string>—</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QPushButton" name="maximizeWindow">
+                  <property name="text">
+                    <string>□</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QPushButton" name="closeWindow">
+                  <property name="text">
+                    <string>×</string>
+                  </property>
+                </widget>
+              </item>
+            </layout>
+          </widget>
+        </item>
+        <item>
+          <layout class="QHBoxLayout" name="bodyLayout" stretch="0,1">
+            <property name="leftMargin">
+              <number>0</number>
+            </property>
+            <property name="topMargin">
+              <number>0</number>
+            </property>
+            <property name="rightMargin">
+              <number>0</number>
+            </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <property name="spacing">
+              <number>0</number>
+            </property>
+            <item>
+              <widget class="QFrame" name="sidebar">
+                <property name="minimumSize">
+                  <size>
+                    <width>218</width>
+                    <height>0</height>
+                  </size>
+                </property>
+                <layout class="QVBoxLayout" name="navigation">
+                  <property name="leftMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="topMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="rightMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="bottomMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="spacing">
+                    <number>10</number>
+                  </property>
+                  <item>
+                    <widget class="QLabel" name="sectionExtract">
+                      <property name="text">
+                        <string>데이터 추출</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="nav0">
+                      <property name="text">
+                        <string>▦  대시보드</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="nav1">
+                      <property name="text">
+                        <string>▤  PDF 데이터 추출</string>
+                      </property>
+                      <property name="checkable">
+                        <bool>true</bool>
+                      </property>
+                      <property name="checked">
+                        <bool>true</bool>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="nav2">
+                      <property name="text">
+                        <string>⊞  표 데이터 추출</string>
+                      </property>
+                      <property name="checkable">
+                        <bool>true</bool>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="nav3">
+                      <property name="text">
+                        <string>⛶  지정 항목 추출</string>
+                      </property>
+                      <property name="checkable">
+                        <bool>true</bool>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="nav4">
+                      <property name="text">
+                        <string>⛶  OCR 문자 인식</string>
+                      </property>
+                      <property name="checkable">
+                        <bool>true</bool>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="nav5">
+                      <property name="text">
+                        <string>▣  일괄 처리</string>
+                      </property>
+                      <property name="checkable">
+                        <bool>true</bool>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QFrame" name="navDivider">
+                      <property name="frameShape">
+                        <enum>QFrame::HLine</enum>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QLabel" name="sectionAdmin">
+                      <property name="text">
+                        <string>시스템 관리</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="admin0">
+                      <property name="text">
+                        <string>▣  추출 양식 관리</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="admin1">
+                      <property name="text">
+                        <string>◴  작업 이력</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="admin2">
+                      <property name="text">
+                        <string>⚙  환경설정</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="admin3">
+                      <property name="text">
+                        <string>ⓘ  프로그램 정보</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <spacer name="navSpace">
+                      <property name="orientation">
+                        <enum>Qt::Vertical</enum>
+                      </property>
+                      <property name="sizeHint" stdset="0">
+                        <size>
+                          <width>0</width>
+                          <height>0</height>
+                        </size>
+                      </property>
+                    </spacer>
+                  </item>
+                </layout>
+              </widget>
+            </item>
+            <item>
+              <widget class="QScrollArea" name="scrollArea">
+                <property name="widgetResizable">
+                  <bool>true</bool>
+                </property>
+                <property name="frameShape">
+                  <enum>QFrame::NoFrame</enum>
+                </property>
+                <widget class="QWidget" name="content">
+                  <layout class="QVBoxLayout" name="contentLayout">
+                    <property name="leftMargin">
+                      <number>14</number>
+                    </property>
+                    <property name="topMargin">
+                      <number>14</number>
+                    </property>
+                    <property name="rightMargin">
+                      <number>14</number>
+                    </property>
+                    <property name="bottomMargin">
+                      <number>14</number>
+                    </property>
+                    <property name="spacing">
+                      <number>12</number>
+                    </property>
+                    <item>
+                      <widget class="QLabel" name="pageTitle">
+                        <property name="text">
+                          <string>PDF 데이터 추출</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QLabel" name="description">
+                        <property name="text">
+                          <string>PDF 문서의 데이터를 추출하여 엑셀로 변환합니다.</string>
+                        </property>
+                      </widget>
+                    </item>
+                    <item>
+                      <layout class="QHBoxLayout" name="stats" stretch="1,1,1">
+                        <property name="leftMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="spacing">
+                          <number>9</number>
+                        </property>
+                        <item>
+                          <widget class="QFrame" name="stat0">
+                            <layout class="QVBoxLayout" name="stat0Layout">
+                              <property name="leftMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="spacing">
+                                <number>7</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="statLabel0">
+                                  <property name="text">
+                                    <string>등록 파일</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <layout class="QHBoxLayout" name="statValueLayout0">
+                                  <property name="leftMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="topMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="rightMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="bottomMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="spacing">
+                                    <number>5</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="statValue0">
+                                      <property name="text">
+                                        <string>0</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="statUnit0">
+                                      <property name="text">
+                                        <string>건</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <spacer name="statSpace0">
+                                      <property name="orientation">
+                                        <enum>Qt::Horizontal</enum>
+                                      </property>
+                                      <property name="sizeHint" stdset="0">
+                                        <size>
+                                          <width>0</width>
+                                          <height>0</height>
+                                        </size>
+                                      </property>
+                                    </spacer>
+                                  </item>
+                                </layout>
+                              </item>
+                            </layout>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QFrame" name="stat1">
+                            <layout class="QVBoxLayout" name="stat1Layout">
+                              <property name="leftMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="spacing">
+                                <number>7</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="statLabel1">
+                                  <property name="text">
+                                    <string>전체 페이지</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <layout class="QHBoxLayout" name="statValueLayout1">
+                                  <property name="leftMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="topMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="rightMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="bottomMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="spacing">
+                                    <number>5</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="statValue1">
+                                      <property name="text">
+                                        <string>0</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="statUnit1">
+                                      <property name="text">
+                                        <string>페이지</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <spacer name="statSpace1">
+                                      <property name="orientation">
+                                        <enum>Qt::Horizontal</enum>
+                                      </property>
+                                      <property name="sizeHint" stdset="0">
+                                        <size>
+                                          <width>0</width>
+                                          <height>0</height>
+                                        </size>
+                                      </property>
+                                    </spacer>
+                                  </item>
+                                </layout>
+                              </item>
+                            </layout>
+                          </widget>
+                        </item>
+                        <item>
+                          <widget class="QFrame" name="stat2">
+                            <layout class="QVBoxLayout" name="stat2Layout">
+                              <property name="leftMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>10</number>
+                              </property>
+                              <property name="spacing">
+                                <number>7</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="statLabel2">
+                                  <property name="text">
+                                    <string>추출 완료</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <layout class="QHBoxLayout" name="statValueLayout2">
+                                  <property name="leftMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="topMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="rightMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="bottomMargin">
+                                    <number>0</number>
+                                  </property>
+                                  <property name="spacing">
+                                    <number>5</number>
+                                  </property>
+                                  <item>
+                                    <widget class="QLabel" name="statValue2">
+                                      <property name="text">
+                                        <string>0</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <widget class="QLabel" name="statUnit2">
+                                      <property name="text">
+                                        <string>건</string>
+                                      </property>
+                                    </widget>
+                                  </item>
+                                  <item>
+                                    <spacer name="statSpace2">
+                                      <property name="orientation">
+                                        <enum>Qt::Horizontal</enum>
+                                      </property>
+                                      <property name="sizeHint" stdset="0">
+                                        <size>
+                                          <width>0</width>
+                                          <height>0</height>
+                                        </size>
+                                      </property>
+                                    </spacer>
+                                  </item>
+                                </layout>
+                              </item>
+                            </layout>
+                          </widget>
+                        </item>
+                      </layout>
+                    </item>
+                    <item>
+                      <widget class="QFrame" name="filesCard">
+                        <layout class="QVBoxLayout" name="filesCardLayout">
+                          <property name="leftMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="topMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="rightMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="bottomMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="spacing">
+                            <number>7</number>
+                          </property>
+                          <item>
+                            <widget class="QLabel" name="filesTitle">
+                              <property name="text">
+                                <string>PDF 파일 목록</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <layout class="QHBoxLayout" name="fileActions">
+                              <property name="leftMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="spacing">
+                                <number>5</number>
+                              </property>
+                              <item>
+                                <widget class="QPushButton" name="addFile">
+                                  <property name="text">
+                                    <string>+ 파일 추가</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QPushButton" name="addFolder">
+                                  <property name="text">
+                                    <string>폴더 추가</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QPushButton" name="removeFile">
+                                  <property name="text">
+                                    <string>선택 삭제</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QPushButton" name="resetFiles">
+                                  <property name="text">
+                                    <string>초기화</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <spacer name="fileActionSpace">
+                                  <property name="orientation">
+                                    <enum>Qt::Horizontal</enum>
+                                  </property>
+                                  <property name="sizeHint" stdset="0">
+                                    <size>
+                                      <width>0</width>
+                                      <height>0</height>
+                                    </size>
+                                  </property>
+                                </spacer>
+                              </item>
+                            </layout>
+                          </item>
+                          <item>
+                            <widget class="QTableWidget" name="fileTable">
+                              <property name="rowCount">
+                                <number>0</number>
+                              </property>
+                              <property name="columnCount">
+                                <number>3</number>
+                              </property>
+                              <property name="minimumSize">
+                                <size>
+                                  <width>0</width>
+                                  <height>128</height>
+                                </size>
+                              </property>
+                              <property name="editTriggers">
+                                <set>QAbstractItemView::NoEditTriggers</set>
+                              </property>
+                              <property name="selectionBehavior">
+                                <enum>QAbstractItemView::SelectRows</enum>
+                              </property>
+                              <property name="showGrid">
+                                <bool>false</bool>
+                              </property>
+                              <attribute name="verticalHeaderVisible">
+                                <bool>false</bool>
+                              </attribute>
+                              <attribute name="verticalHeaderDefaultSectionSize">
+                                <number>30</number>
+                              </attribute>
+                              <attribute name="horizontalHeaderMinimumSectionSize">
+                                <number>25</number>
+                              </attribute>
+                              <column>
+                                <property name="text">
+                                  <string>파일명</string>
+                                </property>
+                              </column>
+                              <column>
+                                <property name="text">
+                                  <string>페이지</string>
+                                </property>
+                              </column>
+                              <column>
+                                <property name="text">
+                                  <string>상태</string>
+                                </property>
+                              </column>
+                            </widget>
+                          </item>
+                        </layout>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QFrame" name="optionsCard">
+                        <layout class="QVBoxLayout" name="optionsCardLayout">
+                          <property name="leftMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="topMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="rightMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="bottomMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="spacing">
+                            <number>7</number>
+                          </property>
+                          <item>
+                            <widget class="QLabel" name="optionsTitle">
+                              <property name="text">
+                                <string>추출 옵션</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <layout class="QHBoxLayout" name="typeOptions">
+                              <property name="leftMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="spacing">
+                                <number>11</number>
+                              </property>
+                              <item>
+                                <widget class="QRadioButton" name="type0">
+                                  <property name="text">
+                                    <string>표 데이터</string>
+                                  </property>
+                                  <property name="checked">
+                                    <bool>true</bool>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">typeGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="type1">
+                                  <property name="text">
+                                    <string>텍스트</string>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">typeGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="type2">
+                                  <property name="text">
+                                    <string>지정 항목</string>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">typeGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="type3">
+                                  <property name="text">
+                                    <string>OCR</string>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">typeGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <spacer name="typeOptionsSpace">
+                                  <property name="orientation">
+                                    <enum>Qt::Horizontal</enum>
+                                  </property>
+                                  <property name="sizeHint" stdset="0">
+                                    <size>
+                                      <width>0</width>
+                                      <height>0</height>
+                                    </size>
+                                  </property>
+                                </spacer>
+                              </item>
+                            </layout>
+                          </item>
+                          <item>
+                            <widget class="QLineEdit" name="fieldNames">
+                              <property name="placeholderText">
+                                <string>추출할 항목을 쉼표로 구분해 입력 (예: 거래처, 합계)</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>PDF 본문에서 '거래처: 회사명'처럼 표시된 항목의 값을 찾습니다.</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QFrame" name="optionDivider">
+                              <property name="frameShape">
+                                <enum>QFrame::HLine</enum>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <layout class="QHBoxLayout" name="scopeOptions">
+                              <property name="leftMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="spacing">
+                                <number>14</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="scopeLabel">
+                                  <property name="text">
+                                    <string>추출 범위</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="allPages">
+                                  <property name="text">
+                                    <string>전체</string>
+                                  </property>
+                                  <property name="checked">
+                                    <bool>true</bool>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">scopeGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="specificPages">
+                                  <property name="text">
+                                    <string>지정 페이지</string>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">scopeGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <spacer name="scopeOptionsSpace">
+                                  <property name="orientation">
+                                    <enum>Qt::Horizontal</enum>
+                                  </property>
+                                  <property name="sizeHint" stdset="0">
+                                    <size>
+                                      <width>0</width>
+                                      <height>0</height>
+                                    </size>
+                                  </property>
+                                </spacer>
+                              </item>
+                            </layout>
+                          </item>
+                          <item>
+                            <widget class="QLineEdit" name="pageRange">
+                              <property name="placeholderText">
+                                <string>페이지 번호 또는 범위 (예: 1, 3-5)</string>
+                              </property>
+                              <property name="toolTip">
+                                <string>페이지 번호는 1부터 시작하며 각 PDF에 같은 범위를 적용합니다.</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <layout class="QHBoxLayout" name="formatOptions">
+                              <property name="leftMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="spacing">
+                                <number>14</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="formatLabel">
+                                  <property name="text">
+                                    <string>저장 형식</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="format0">
+                                  <property name="text">
+                                    <string>XLSX</string>
+                                  </property>
+                                  <property name="checked">
+                                    <bool>true</bool>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">formatGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="format1">
+                                  <property name="text">
+                                    <string>CSV</string>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">formatGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QRadioButton" name="format2">
+                                  <property name="text">
+                                    <string>TXT</string>
+                                  </property>
+                                  <attribute name="buttonGroup">
+                                    <string notr="true">formatGroup</string>
+                                  </attribute>
+                                </widget>
+                              </item>
+                              <item>
+                                <spacer name="formatOptionsSpace">
+                                  <property name="orientation">
+                                    <enum>Qt::Horizontal</enum>
+                                  </property>
+                                  <property name="sizeHint" stdset="0">
+                                    <size>
+                                      <width>0</width>
+                                      <height>0</height>
+                                    </size>
+                                  </property>
+                                </spacer>
+                              </item>
+                            </layout>
+                          </item>
+                          <item>
+                            <layout class="QHBoxLayout" name="runActions" stretch="1,0">
+                              <property name="leftMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="spacing">
+                                <number>9</number>
+                              </property>
+                              <item>
+                                <widget class="QPushButton" name="runExtraction">
+                                  <property name="text">
+                                    <string>데이터 추출 실행</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <widget class="QPushButton" name="saveExcel">
+                                  <property name="text">
+                                    <string>엑셀 저장</string>
+                                  </property>
+                                </widget>
+                              </item>
+                            </layout>
+                          </item>
+                        </layout>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QFrame" name="resultsCard">
+                        <layout class="QVBoxLayout" name="resultsCardLayout">
+                          <property name="leftMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="topMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="rightMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="bottomMargin">
+                            <number>10</number>
+                          </property>
+                          <property name="spacing">
+                            <number>7</number>
+                          </property>
+                          <item>
+                            <layout class="QHBoxLayout" name="resultsHeading">
+                              <property name="leftMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                                <number>0</number>
+                              </property>
+                              <property name="spacing">
+                                <number>0</number>
+                              </property>
+                              <item>
+                                <widget class="QLabel" name="resultsTitle">
+                                  <property name="text">
+                                    <string>추출 결과 미리보기</string>
+                                  </property>
+                                </widget>
+                              </item>
+                              <item>
+                                <spacer name="resultsSpace">
+                                  <property name="orientation">
+                                    <enum>Qt::Horizontal</enum>
+                                  </property>
+                                  <property name="sizeHint" stdset="0">
+                                    <size>
+                                      <width>0</width>
+                                      <height>0</height>
+                                    </size>
+                                  </property>
+                                </spacer>
+                              </item>
+                              <item>
+                                <widget class="QPushButton" name="viewAll">
+                                  <property name="text">
+                                    <string>전체보기</string>
+                                  </property>
+                                </widget>
+                              </item>
+                            </layout>
+                          </item>
+                          <item>
+                            <widget class="QTableWidget" name="resultsTable">
+                              <property name="rowCount">
+                                <number>0</number>
+                              </property>
+                              <property name="columnCount">
+                                <number>1</number>
+                              </property>
+                              <property name="minimumSize">
+                                <size>
+                                  <width>0</width>
+                                  <height>128</height>
+                                </size>
+                              </property>
+                              <property name="editTriggers">
+                                <set>QAbstractItemView::NoEditTriggers</set>
+                              </property>
+                              <property name="selectionBehavior">
+                                <enum>QAbstractItemView::SelectRows</enum>
+                              </property>
+                              <property name="showGrid">
+                                <bool>false</bool>
+                              </property>
+                              <attribute name="verticalHeaderVisible">
+                                <bool>false</bool>
+                              </attribute>
+                              <attribute name="verticalHeaderDefaultSectionSize">
+                                <number>30</number>
+                              </attribute>
+                              <attribute name="horizontalHeaderMinimumSectionSize">
+                                <number>25</number>
+                              </attribute>
+                              <column>
+                                <property name="text">
+                                  <string>추출 결과</string>
+                                </property>
+                              </column>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QLabel" name="resultSummary">
+                              <property name="text">
+                                <string>추출 결과가 여기에 표시됩니다.</string>
+                              </property>
+                            </widget>
+                          </item>
+                        </layout>
+                      </widget>
+                    </item>
+                    <item>
+                      <spacer name="contentSpace">
+                        <property name="orientation">
+                          <enum>Qt::Vertical</enum>
+                        </property>
+                        <property name="sizeHint" stdset="0">
+                          <size>
+                            <width>0</width>
+                            <height>0</height>
+                          </size>
+                        </property>
+                      </spacer>
+                    </item>
+                  </layout>
+                </widget>
+              </widget>
+            </item>
+          </layout>
+        </item>
+        <item>
+          <widget class="QFrame" name="footer">
+            <layout class="QHBoxLayout" name="footerLayout">
+              <property name="leftMargin">
+                <number>8</number>
+              </property>
+              <property name="topMargin">
+                <number>8</number>
+              </property>
+              <property name="rightMargin">
+                <number>8</number>
+              </property>
+              <property name="bottomMargin">
+                <number>8</number>
+              </property>
+              <property name="spacing">
+                <number>7</number>
+              </property>
+              <item>
+                <widget class="QLabel" name="statusIcon">
+                  <property name="text">
+                    <string>●</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <widget class="QLabel" name="statusText">
+                  <property name="text">
+                    <string>PDF 파일을 추가하세요.</string>
+                  </property>
+                </widget>
+              </item>
+              <item>
+                <spacer name="footerSpace">
+                  <property name="orientation">
+                    <enum>Qt::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                    <size>
+                      <width>0</width>
+                      <height>0</height>
+                    </size>
+                  </property>
+                </spacer>
+              </item>
+              <item>
+                <widget class="QLabel" name="version">
+                  <property name="text">
+                    <string>PDF Extract Pro v1.0</string>
+                  </property>
+                </widget>
+              </item>
+            </layout>
+          </widget>
+        </item>
+      </layout>
+    </widget>
+  </widget>
+  <resources />
+  <connections />
+  <buttongroups>
+    <buttongroup name="typeGroup" />
+    <buttongroup name="scopeGroup" />
+    <buttongroup name="formatGroup" />
+  </buttongroups>
+</ui>
