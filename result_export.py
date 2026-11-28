@@ -75,13 +75,15 @@ def _save_workbook(path: Path, tables: list[ExportTable]) -> None:
     book.save(path)
 
 
-_SIGNED_NUMBER = re.compile(r"[+-](?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?")
+_SIGNED_NUMBER = re.compile(r"[+-](?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
+_SPREADSHEET_PREFIX = re.compile(r"^[\s\x00-\x1f\ufeff]*[=+\-@＝＋－＠]")
 
 
-def _csv_value(value: object) -> object:
+def _spreadsheet_text_value(value: object) -> object:
     if isinstance(value, str):
-        trimmed = value.lstrip()
-        if trimmed.startswith(("=", "+", "-", "@")) and not _SIGNED_NUMBER.fullmatch(trimmed):
+        if value.startswith(("\t", "\r", "\n")) or (
+            _SPREADSHEET_PREFIX.match(value) and not _SIGNED_NUMBER.fullmatch(value)
+        ):
             return "'" + value
     return value
 
@@ -94,10 +96,9 @@ def _save_text(path: Path, tables: list[ExportTable], extension: str) -> None:
             if len(tables) > 1:
                 if index:
                     writer.writerow([])
-                title = _csv_value(table.name) if is_csv else table.name
-                writer.writerow([title])
+                writer.writerow([_spreadsheet_text_value(table.name)])
             for row in _table_rows(table):
-                writer.writerow(map(_csv_value, row) if is_csv else row)
+                writer.writerow(map(_spreadsheet_text_value, row))
 
 
 def _table_rows(table: ExportTable) -> Iterable[Sequence[object]]:

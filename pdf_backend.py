@@ -1,13 +1,20 @@
 import os
 import re
+import stat
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
+from math import ceil, isfinite
 from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory, gettempdir
 
 import pymupdf
+
+OCR_DPI = 300
+MAX_OCR_PIXELS = 40_000_000
+MAX_OCR_SIDE = 32_767
+OCR_CELL_THRESHOLD = bytes(0 if gray < 175 else 255 for gray in range(256))
 
 
 @dataclass
@@ -19,6 +26,8 @@ class ExtractionResult:
 
 def _open_pdf(path: str | Path) -> pymupdf.Document:
     try:
+        if not stat.S_ISREG(Path(path).stat().st_mode):
+            raise ValueError("일반 PDF 파일을 선택하세요.")
         document = pymupdf.open(path)
     except (OSError, RuntimeError, ValueError) as error:
         raise ValueError("PDF를 열 수 없습니다. 파일이 있는지, 손상되지 않았는지 확인하세요.") from error
@@ -42,6 +51,14 @@ def inspect_pdf(path: str | Path) -> int:
 
 @contextmanager
 def _ocr_data_path(tessdata: str | Path | None, languages: str):
+    if not re.fullmatch(r"[a-zA-Z0-9_]+(?:\+[a-zA-Z0-9_]+)*", languages):
+        raise ValueError("OCR 언어를 kor+eng와 같은 형식으로 입력하세요.")
+    tessdata = tessdata or os.environ.get("TESSDATA_PREFIX")
+    if tessdata:
+        missing = [language for language in languages.split("+")
+                   if not (Path(tessdata) / f"{language}.traineddata").is_file()]
+        if missing:
+            raise ValueError(f"OCR 데이터 폴더에 다음 언어 파일이 없습니다. {', '.join(missing)}")
     if not tessdata or os.name != "nt" or str(tessdata).isascii():
         yield str(tessdata) if tessdata else None
         return
@@ -92,10 +109,12 @@ def _unique_label(label: str, used: set[str]) -> str:
     return candidate
 
 
-def _table_data(page: pymupdf.Page) -> Iterator[tuple[int, list[str], list[list[str]]]]:
-    tables = page.find_tables().tables
+def _table_data(page: pymupdf.Page, *, scanned=False) -> Iterator[tuple[int, list[str], list[list[str]]]]:
+    tables = [] if scanned else page.find_tables().tables
     if not tables:
-        tables = page.find_tables(strategy="text", min_words_horizontal=2).tables
+        tables = page.find_tables(
+            strategy="text", min_words_horizontal=2, min_words_vertical=2 if scanned else 3,
+        ).tables
 
     for table_index, table in enumerate(tables, start=1):
         rows = [[_clean_cell(cell) for cell in row] for row in table.extract()]
@@ -151,6 +170,130 @@ def _fields_on_page(
     return [values.get(key(field), "") for field in fields]
 
 
+def _check_ocr_size(page: pymupdf.Page) -> None:
+    scale = OCR_DPI / 72
+    width, height = page.rect.width * scale, page.rect.height * scale
+    if (not all(isfinite(side) and 0 < side <= MAX_OCR_SIDE for side in (width, height))
+            or ceil(width) * ceil(height) > MAX_OCR_PIXELS):
+        raise ValueError("OCR 이미지 크기 제한을 초과했습니다.")
+
+
+def _line_centers(positions: list[int]) -> list[int]:
+    runs = []
+    for position in positions:
+        if not runs or position > runs[-1][-1] + 1:
+            runs.append([])
+        runs[-1].append(position)
+    return [run[len(run) // 2] for run in runs]
+
+
+def _scanned_grids(page: pymupdf.Page) -> Iterator[list[list[pymupdf.Rect]]]:
+    dpi = 120
+    image = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
+    pixels = image.samples
+    # Ruled tables have long, straight strokes that share their left and right endpoints.
+    horizontal = re.compile(rb"[\x00-\xc8]{100,}")
+    groups = {}
+    for y in range(image.height):
+        for stroke in horizontal.finditer(pixels, y * image.stride, y * image.stride + image.width):
+            left, right = stroke.start() % image.stride, stroke.end() - y * image.stride - 1
+            bounds = next((key for key in groups if abs(left - key[0]) <= 3 and abs(right - key[1]) <= 3),
+                          (left, right))
+            groups.setdefault(bounds, []).append(y)
+
+    scale = 72 / dpi
+    for (left, right), positions in groups.items():
+        ys = _line_centers(sorted(set(positions)))
+        if len(ys) < 3 or min(b - a for a, b in zip(ys, ys[1:])) < 14:
+            continue
+        top, bottom = ys[0], ys[-1]
+        # A column divider must remain dark along nearly the entire height of the grid.
+        xs = _line_centers([
+            x for x in range(max(0, left - 3), min(image.width, right + 4))
+            if sum(value <= 200 for value in pixels[top * image.stride + x:bottom * image.stride + x:image.stride])
+            >= (bottom - top) * 0.9
+        ])
+        if (len(xs) < 3 or abs(xs[0] - left) > 3 or abs(xs[-1] - right) > 3
+                or min(b - a for a, b in zip(xs, xs[1:])) < 14
+                or (len(xs) - 1) * (len(ys) - 1) > 400):
+            continue
+        yield [
+            [pymupdf.Rect((x0 + image.x) * scale + 3, (y0 + image.y) * scale + 3,
+                          (x1 + image.x) * scale - 3, (y1 + image.y) * scale - 3)
+             for x0, x1 in zip(xs, xs[1:])]
+            for y0, y1 in zip(ys, ys[1:])
+        ]
+
+
+def _read_scanned_grids(page: pymupdf.Page, language: str, tessdata: str | None):
+    def read_image(image):
+        with pymupdf.open("pdf", image.pdfocr_tobytes(language=language, tessdata=tessdata)) as recognized:
+            return " ".join(recognized[0].get_text(sort=True).split())
+
+    def read_cell(rect):
+        gray = page.get_pixmap(dpi=OCR_DPI, clip=rect, colorspace=pymupdf.csGRAY)
+        # Flatten shaded headers and faint scan artifacts before recognizing each cell.
+        samples = gray.samples.translate(OCR_CELL_THRESHOLD)
+        if b"\x00" in samples:
+            binary = pymupdf.Pixmap(pymupdf.csGRAY, gray.width, gray.height, samples, False)
+            image = pymupdf.Pixmap(pymupdf.csRGB, binary)
+            image.set_dpi(OCR_DPI, OCR_DPI)
+            text = read_image(image)
+            if text:
+                return text
+        return read_image(page.get_pixmap(dpi=OCR_DPI, clip=rect, colorspace=pymupdf.csRGB))
+
+    for grid in _scanned_grids(page):
+        rows = [[read_cell(rect) for rect in rects] for rects in grid]
+        rows = [row for row in rows if any(row)]
+        if rows:
+            first, last = grid[0][0], grid[-1][-1]
+            bounds = pymupdf.Rect(first.x0 - 4, first.y0 - 4, last.x1 + 4, last.y1 + 4) & page.rect
+            yield bounds, rows
+
+
+def _scanned_tables(page: pymupdf.Page, language: str, tessdata: str | None):
+    tables = []
+    for _, rows in _read_scanned_grids(page, language, tessdata):
+        if len(rows) < 2:
+            continue
+        used = {"파일명", "페이지", "표"}
+        first_row = rows[0]
+        if any(re.fullmatch(r"[+-]?[0-9][0-9,.]*", value) for value in first_row):
+            first_row = [""] * len(first_row)
+        else:
+            rows = rows[1:]
+        headers = [_unique_label(value or f"열 {index}", used) for index, value in enumerate(first_row, 1)]
+        tables.append((len(tables) + 1, headers, rows))
+    if not tables:
+        image = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csRGB)
+        with pymupdf.open("pdf", image.pdfocr_tobytes(language=language, tessdata=tessdata)) as recognized:
+            tables = [table for table in _table_data(recognized[0], scanned=True) if table[2]]
+    return tables
+
+
+def _scanned_page_text(page: pymupdf.Page, language: str, tessdata: str | None) -> str:
+    grids = list(_read_scanned_grids(page, language, tessdata))
+    if not grids:
+        text_page = page.get_textpage_ocr(language=language, dpi=OCR_DPI, full=True, tessdata=tessdata)
+        return page.get_text(textpage=text_page, sort=True).strip()
+
+    # Read prose with the ruled tables masked, then reinsert the recognized cells at their page positions.
+    image = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csRGB)
+    scale = OCR_DPI / 72
+    matrix = pymupdf.Matrix(scale, scale)
+    parts = []
+    for bounds, rows in grids:
+        image.set_rect((bounds * matrix).irect, (255, 255, 255))
+        parts.append((bounds.y0, bounds.x0, "\n".join("\t".join(row) for row in rows)))
+    with pymupdf.open("pdf", image.pdfocr_tobytes(language=language, tessdata=tessdata)) as recognized:
+        flags = pymupdf.TEXTFLAGS_BLOCKS & ~pymupdf.TEXT_PRESERVE_IMAGES
+        for x, y, _, _, text, _, _ in recognized[0].get_text("blocks", flags=flags):
+            text = re.sub(r"(?<=[A-Z0-9])[ \t]*-[ \t]+(?=[0-9])", "-", text.strip())
+            parts.append((y, x, text))
+    return "\n\n".join(text for _, _, text in sorted(parts) if text)
+
+
 def extract_pdf(
     path: str | Path,
     mode: str,
@@ -185,53 +328,59 @@ def extract_pdf(
     else:
         columns.append("텍스트")
 
-    if mode == "ocr":
-        ocr_language = ocr_language.strip()
-        if not re.fullmatch(r"[a-zA-Z0-9_]+(?:\+[a-zA-Z0-9_]+)*", ocr_language):
-            raise ValueError("OCR 언어를 kor+eng와 같은 형식으로 입력하세요.")
-        tessdata = tessdata or os.environ.get("TESSDATA_PREFIX")
-        if tessdata:
-            folder = Path(tessdata)
-            missing = [language for language in ocr_language.split("+")
-                       if not (folder / f"{language}.traineddata").is_file()]
-            if missing:
-                raise ValueError(f"OCR 데이터 폴더에 다음 언어 파일이 없습니다. {', '.join(missing)}")
-
     name = Path(path).name
-    ocr_data = _ocr_data_path(tessdata, ocr_language) if mode == "ocr" else nullcontext(None)
-    with _open_pdf(path) as document, ocr_data as ocr_data_path:
+    warnings = []
+    ocr_language = ocr_language.strip()
+    ocr_ready = False
+    ocr_setup_error = None
+    with _open_pdf(path) as document, ExitStack() as resources:
         pages = parse_page_range(page_range, document.page_count)
         empty_pages = 0
         for page_number in pages:
             page = document[page_number - 1]
             location = [name, str(page_number)]
             if mode == "table":
-                row_count = len(table_rows)
-                for table_index, headers, cells in _table_data(page):
-                    if not cells:
-                        continue
+                tables = [table for table in _table_data(page) if table[2]]
+            else:
+                content = "" if mode == "ocr" else page.get_text(sort=True).strip()
+                values = _fields_on_page(page, content, field_pattern, fields) if mode == "fields" else [content]
+
+            complete = bool(tables) if mode == "table" else all(values)
+            if mode == "ocr" or (not complete and page.get_image_info()):
+                try:
+                    _check_ocr_size(page)
+                    if not ocr_ready and ocr_setup_error is None:
+                        try:
+                            ocr_data_path = resources.enter_context(_ocr_data_path(tessdata, ocr_language))
+                            ocr_ready = True
+                        except (OSError, ValueError) as error:
+                            ocr_setup_error = error
+                    if ocr_setup_error is not None:
+                        raise ocr_setup_error
+
+                    if mode == "table":
+                        tables = _scanned_tables(page, ocr_language, ocr_data_path)
+                    else:
+                        content = _scanned_page_text(page, ocr_language, ocr_data_path)
+                        if mode == "fields":
+                            recognized = _fields_on_page(page, content, field_pattern, fields)
+                            values = [existing or value for existing, value in zip(values, recognized)]
+                        else:
+                            values = [content]
+                except Exception as error:
+                    detail = str(error) if isinstance(error, ValueError) else "OCR 언어 데이터와 PDF 상태를 확인하세요."
+                    message = f"{page_number}페이지 OCR 실패 · {detail}"
+                    if mode == "ocr":
+                        raise ValueError(message) from error
+                    warnings.append(message)
+
+            if mode == "table":
+                for table_index, headers, cells in tables:
                     columns.extend(header for header in headers if header not in columns)
                     for row in cells:
                         table_rows.append((location + [str(table_index)], dict(zip(headers, row))))
-                empty_pages += len(table_rows) == row_count
-                continue
-
-            if mode == "ocr":
-                try:
-                    ocr_page = page.get_textpage_ocr(
-                        language=ocr_language, dpi=300, full=True,
-                        tessdata=ocr_data_path,
-                    )
-                except Exception as error:
-                    raise ValueError(
-                        f"{page_number}페이지 OCR을 실행할 수 없습니다. "
-                        f"OCR 데이터 폴더 또는 TESSDATA_PREFIX에 {ocr_language} 언어 파일이 있는지 확인하세요."
-                    ) from error
-                content = page.get_text(textpage=ocr_page, sort=True).strip()
-            else:
-                content = page.get_text(sort=True).strip()
-            values = _fields_on_page(page, content, field_pattern, fields) if mode == "fields" else [content]
-            if any(values):
+                empty_pages += not tables
+            elif any(values):
                 rows.append(location + values)
             else:
                 empty_pages += 1
@@ -240,7 +389,6 @@ def extract_pdf(
         rows = [location + [cells.get(header, "") for header in columns[3:]]
                 for location, cells in table_rows]
 
-    warnings = []
     if empty_pages:
         missing = {"table": "표 데이터를", "fields": "지정 항목을", "text": "텍스트를", "ocr": "텍스트를"}[mode]
         warnings.append(f"선택한 {len(pages)}페이지 중 {empty_pages}페이지에서 {missing} 찾지 못했습니다.")

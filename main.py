@@ -2,10 +2,11 @@ import json
 import os
 import sys
 from datetime import datetime
+from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import QAbstractTableModel, QEvent, QObject, QSettings, Qt
-from PySide6.QtGui import QBrush, QColor
+from PySide6.QtCore import QAbstractTableModel, QEvent, QObject, QSettings, Qt, QUrl
+from PySide6.QtGui import QBrush, QColor, QDesktopServices
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QApplication,
@@ -37,6 +38,14 @@ from workflow import ExtractionJob, PdfFile, SaveJob, combine_results
 MODES = ("table", "text", "fields", "ocr")
 FORMATS = ("xlsx", "csv", "txt")
 PREVIEW_LIMIT = 100
+DEFAULT_OCR_LANGUAGE = "kor+eng"
+
+
+def app_ocr_language(setting: str) -> str:
+    languages = dict.fromkeys(value.strip() for value in setting.split("+") if value.strip())
+    if not languages or all(value.casefold() == "eng" for value in languages):
+        return DEFAULT_OCR_LANGUAGE
+    return "+".join(languages)
 
 
 class ResultModel(QAbstractTableModel):
@@ -66,6 +75,7 @@ class MainWindowController(QObject):
     def __init__(self, window):
         super().__init__(window)
         self.window = window
+        self.widget("statusText").setTextFormat(Qt.TextFormat.PlainText)
         self.settings = QSettings("PDF Extract Pro", "PDF Extract Pro")
         self.files = {}
         self.outcomes = {}
@@ -214,7 +224,7 @@ class MainWindowController(QObject):
                 key=lambda path: path.name.casefold(),
             )
         except OSError as error:
-            QMessageBox.warning(self.window, "폴더 읽기 실패", str(error))
+            self.show_messages("폴더 읽기 실패", [str(error)])
             return
         if paths:
             self.register_files(paths)
@@ -244,7 +254,7 @@ class MainWindowController(QObject):
         self.file_table.setRowCount(len(self.files))
         for row, file in enumerate(self.files.values()):
             name = QTableWidgetItem(file.path.name)
-            name.setToolTip(str(file.path))
+            name.setToolTip(f"<qt>{escape(str(file.path))}</qt>")
             name.setData(Qt.ItemDataRole.UserRole, str(file.path))
             self.file_table.setItem(row, 0, name)
             self.file_table.setItem(row, 1, QTableWidgetItem(str(file.page_count)))
@@ -256,13 +266,13 @@ class MainWindowController(QObject):
         item = QTableWidgetItem(outcome.status if outcome else "대기")
         if outcome and outcome.error:
             item.setForeground(QBrush(QColor("#b91c1c")))
-            item.setToolTip(outcome.error)
+            item.setToolTip(f"<qt>{escape(outcome.error)}</qt>")
         elif outcome:
             messages = outcome.result.warnings
             color = "#15803d" if outcome.result.rows else "#92400e"
             item.setForeground(QBrush(QColor(color)))
             if messages:
-                item.setToolTip("\n".join(messages))
+                item.setToolTip("<qt>" + "<br>".join(map(escape, messages)) + "</qt>")
         self.file_table.setItem(row, 2, item)
 
     def refresh_stats(self):
@@ -301,13 +311,13 @@ class MainWindowController(QObject):
             self.set_status("추출할 항목 이름을 입력하세요.")
             return
 
-        ocr_language = self.settings.value("ocr_language", "kor+eng")
+        ocr_language = app_ocr_language(self.settings.value("ocr_language", DEFAULT_OCR_LANGUAGE))
         options = {
             "mode": mode,
             "page_range": page_range,
             "fields": fields,
             "ocr_language": ocr_language,
-            "tessdata": self.ocr_data_path(ocr_language) if mode == "ocr" else None,
+            "tessdata": self.ocr_data_path(),
         }
         self.job = ExtractionJob(list(self.files.values()), options, self)
         self.job.file_started.connect(self.extraction_started)
@@ -318,14 +328,18 @@ class MainWindowController(QObject):
         self.refresh_results()
         self.job.start()
 
-    def ocr_data_path(self, languages):
+    def ocr_data_path(self):
         configured = self.settings.value("tessdata", "")
         if configured:
             return Path(configured)
         if os.environ.get("TESSDATA_PREFIX"):
             return None
+        if getattr(sys, "frozen", False):
+            adjacent = Path(sys.executable).parent / "tessdata"
+            if adjacent.is_dir():
+                return adjacent
         bundled = Path(sys.prefix) / "share" / "tessdata"
-        if all((bundled / f"{language}.traineddata").is_file() for language in languages.split("+")):
+        if bundled.is_dir():
             return bundled
         return None
 
@@ -377,7 +391,8 @@ class MainWindowController(QObject):
         for row_idx, row in enumerate(self.result.rows[:PREVIEW_LIMIT]):
             for column_idx, value in enumerate(row):
                 item = QTableWidgetItem(value)
-                item.setToolTip(value[:250] + "…" if len(value) > 250 else value)
+                preview = value[:250] + "…" if len(value) > 250 else value
+                item.setToolTip(f"<qt>{escape(preview)}</qt>")
                 table.setItem(row_idx, column_idx, item)
 
         if not self.outcomes:
@@ -420,10 +435,16 @@ class MainWindowController(QObject):
         self.refresh_controls()
         if job.error:
             self.set_status("추출 결과 저장에 실패했습니다.", "!")
-            QMessageBox.warning(self.window, "저장 실패", job.error)
+            self.show_messages("저장 실패", [job.error])
             return
         self.settings.setValue("last_export_folder", str(job.path.parent))
         self.set_status(f"저장 완료 · {job.path.name}", "✓")
+        if job.path.suffix.lower() == ".xlsx":
+            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(job.path.absolute()))):
+                self.show_messages(
+                    "엑셀 파일 열기 실패",
+                    [f"파일은 저장되었습니다. 다음 경로에서 직접 열어 주세요.\n{job.path}"],
+                )
 
     def show_all(self):
         self.show_table("전체 추출 결과", self.result.headers, self.result.rows, show_cell=True)
@@ -538,7 +559,8 @@ class MainWindowController(QObject):
         dialog = QDialog(self.window)
         dialog.setWindowTitle("환경설정")
         form = QFormLayout(dialog)
-        language = QLineEdit(self.settings.value("ocr_language", "kor+eng"), dialog)
+        language = QLineEdit(app_ocr_language(self.settings.value("ocr_language", DEFAULT_OCR_LANGUAGE)), dialog)
+        language.setToolTip("eng를 단독 입력하면 한국어와 영어를 함께 인식합니다.")
         folder = QLineEdit(self.settings.value("tessdata", ""), dialog)
         folder.setPlaceholderText("비워 두면 기본 OCR 데이터 사용")
         choose = QPushButton("찾아보기", dialog)
@@ -565,8 +587,7 @@ class MainWindowController(QObject):
         form.addRow(buttons)
         dialog.resize(500, 150)
         if dialog.exec():
-            languages = [value.strip() for value in language.text().split("+") if value.strip()]
-            self.settings.setValue("ocr_language", "+".join(languages) or "kor+eng")
+            self.settings.setValue("ocr_language", app_ocr_language(language.text()))
             self.settings.setValue("tessdata", folder.text().strip().strip('"'))
             self.set_status("환경설정을 저장했습니다.", "✓")
 
@@ -589,6 +610,7 @@ def main():
     controller = MainWindowController(window)
     available = app.primaryScreen().availableGeometry()
     window.resize(min(window.width(), available.width()), min(window.height(), available.height()))
+    window.move(available.center() - window.rect().center())
     window.show()
     exit_code = app.exec()
     window.removeEventFilter(controller)
